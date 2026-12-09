@@ -8,7 +8,8 @@ window.CAMPUS_FINANCE = {
       "source": "Романуччи · ИТОГО C6",
       "note": "55 студенческих АРМ и 5 ноутбуков сотрудников с периферией.",
       "extra": false,
-      "var": null
+      "var": null,
+      "direction": "it"
     },
     {
       "group": "cap",
@@ -17,7 +18,8 @@ window.CAMPUS_FINANCE = {
       "source": "Романуччи · ИТОГО C8",
       "note": "Активная сеть и компоненты подключения.",
       "extra": false,
-      "var": null
+      "var": null,
+      "direction": "it"
     },
     {
       "group": "cap",
@@ -26,7 +28,8 @@ window.CAMPUS_FINANCE = {
       "source": "Романуччи · ИТОГО C9",
       "note": "Параметры системы сверяются с проектной нагрузкой.",
       "extra": false,
-      "var": null
+      "var": null,
+      "direction": "it"
     },
     {
       "group": "cap",
@@ -35,16 +38,18 @@ window.CAMPUS_FINANCE = {
       "source": "Романуччи · ИТОГО C10",
       "note": "В том числе 13,05 млн ₽ на оснащение конференц-зала. Функцию зала следует привязать к экспликации.",
       "extra": false,
-      "var": null
+      "var": null,
+      "direction": "it"
     },
     {
       "group": "cap",
       "name": "Ремонт и СМР",
       "rub": 35000000,
       "source": "Ориентир команды · 09.12.2026",
-      "note": "Рабочее допущение для 504,84 м². В сентябрьской смете строка 19 без цены. Уточнить границы инженерных работ. ",
+      "note": "Рабочее допущение для 504,84 м². В сентябрьской смете строка 19 без цены. Уточнить границы инженерных работ.",
       "extra": false,
-      "var": "repair"
+      "var": "repair",
+      "direction": "premises"
     },
     {
       "group": "cap",
@@ -53,7 +58,8 @@ window.CAMPUS_FINANCE = {
       "source": "Смета 50 АРМ · сентябрь, B12",
       "note": "Сверить состав с проектно-изыскательскими работами и документацией ИТ.",
       "extra": false,
-      "var": null
+      "var": null,
+      "direction": "premises"
     },
     {
       "group": "cap",
@@ -62,7 +68,8 @@ window.CAMPUS_FINANCE = {
       "source": "Смета 50 АРМ · сентябрь, B18",
       "note": "Уточняется по расстановке и ведомости мебели.",
       "extra": false,
-      "var": null
+      "var": null,
+      "direction": "premises"
     },
     {
       "group": "cap",
@@ -71,7 +78,8 @@ window.CAMPUS_FINANCE = {
       "source": "Смета 50 АРМ · сентябрь, B17",
       "note": "Фасадные и интерьерные элементы.",
       "extra": false,
-      "var": null
+      "var": null,
+      "direction": "premises"
     },
     {
       "group": "launch",
@@ -80,7 +88,8 @@ window.CAMPUS_FINANCE = {
       "source": "Романуччи · ИТОГО C11",
       "note": "2,60 млн ₽ по ИТ и 4,914 млн ₽ по ММК. Увязать границы с СМР и техконсалтингом партнёра.",
       "extra": false,
-      "var": null
+      "var": null,
+      "direction": "it"
     },
     {
       "group": "launch",
@@ -89,7 +98,8 @@ window.CAMPUS_FINANCE = {
       "source": "Смета 50 АРМ · сентябрь, B8",
       "note": "Настройка сервисов школы в кампусе. В расчёте полная сумма до разграничения работ.",
       "extra": false,
-      "var": null
+      "var": null,
+      "direction": "school"
     },
     {
       "group": "launch",
@@ -98,7 +108,8 @@ window.CAMPUS_FINANCE = {
       "source": "Смета 50 АРМ · сентябрь, B9",
       "note": "Разовый платёж партнёру за стартовые отборы.",
       "extra": false,
-      "var": null
+      "var": null,
+      "direction": "school"
     },
     {
       "group": "annual",
@@ -107,7 +118,8 @@ window.CAMPUS_FINANCE = {
       "source": "Романуччи · ИТОГО C7",
       "note": "В книге указан полный 2027 год. Следующий договорный год требует подтверждения.",
       "extra": false,
-      "var": null
+      "var": null,
+      "direction": "it"
     },
     {
       "group": "annual",
@@ -116,7 +128,8 @@ window.CAMPUS_FINANCE = {
       "source": "Смета 50 АРМ · сентябрь, B6",
       "note": "18,60 млн ₽ за 12 месяцев, поквартально. Один равный квартал в расчёте — 4,65 млн ₽.",
       "extra": false,
-      "var": "quarters"
+      "var": "quarters",
+      "direction": "school"
     },
     {
       "group": "launch",
@@ -125,7 +138,8 @@ window.CAMPUS_FINANCE = {
       "source": "Смета 50 АРМ · сентябрь, B37",
       "note": "Вне итога CAPEX. В расширенном сценарии отнесена на запуск. Период требует уточнения.",
       "extra": true,
-      "var": null
+      "var": null,
+      "direction": "university"
     },
     {
       "group": "launch",
@@ -134,7 +148,8 @@ window.CAMPUS_FINANCE = {
       "source": "Модель 50 мест · май, СВОД B23",
       "note": "Прежний ориентир. Формат и решение о проведении предстоит согласовать.",
       "extra": true,
-      "var": null
+      "var": null,
+      "direction": "university"
     },
     {
       "group": "launch",
@@ -143,7 +158,8 @@ window.CAMPUS_FINANCE = {
       "source": "Модель 50 мест · май, СВОД C22",
       "note": "Коммуникационная кампания открытия. Проверить пересечение с маркетингом.",
       "extra": true,
-      "var": null
+      "var": null,
+      "direction": "university"
     },
     {
       "group": "launch",
@@ -152,7 +168,8 @@ window.CAMPUS_FINANCE = {
       "source": "Модель 50 мест · май, СВОД B24",
       "note": "Макеты, лендинг и мероприятия. Привязан к запуску по структуре старой модели.",
       "extra": true,
-      "var": null
+      "var": null,
+      "direction": "university"
     },
     {
       "group": "annual",
@@ -161,7 +178,8 @@ window.CAMPUS_FINANCE = {
       "source": "Ориентир по ФОТ · июль, B2:F2",
       "note": "Пять ролей, включая одного ИТ-специалиста, на 12 месяцев. Ставки даны с налогами. Премии и помесячный график найма уточняются.",
       "extra": true,
-      "var": "staff"
+      "var": "staff",
+      "direction": "university"
     },
     {
       "group": "annual",
@@ -170,7 +188,8 @@ window.CAMPUS_FINANCE = {
       "source": "Модель 50 мест · май, СВОД C16",
       "note": "Годовой ориентир из модели. Проверить лицензии в цене устройств и уже действующие договоры вуза.",
       "extra": true,
-      "var": null
+      "var": null,
+      "direction": "university"
     },
     {
       "group": "annual",
@@ -179,7 +198,8 @@ window.CAMPUS_FINANCE = {
       "source": "Модель 50 мест · май, СВОД C24",
       "note": "Ориентир на модельный учебный период, взят как годовой для сценария. Набор и события.",
       "extra": true,
-      "var": null
+      "var": null,
+      "direction": "university"
     }
   ],
   "extraITyear": 1680000.0,
