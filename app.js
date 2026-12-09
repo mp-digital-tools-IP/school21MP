@@ -5,6 +5,8 @@ const wholeRubles = new Intl.NumberFormat('ru-RU', {minimumFractionDigits: 2, ma
 const percent = new Intl.NumberFormat('ru-RU', {style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1});
 const toMillions = kopecks => money.format(kopecks / 100000000);
 const source = window.CAMPUS_FINANCE;
+const repairLine = source.rows.find(row => row.var === 'repair');
+const defaultRepair = Math.round(repairLine.rub * 100);
 const groups = [
   ['cap', 'CAPEX и подготовка площадки'],
   ['launch', 'Разовые услуги и запуск'],
@@ -28,7 +30,7 @@ let current;
 
 function parseRepair(raw) {
   const cleaned = raw.trim().replace(',', '.');
-  const valid = /^\d{1,4}(?:\.\d{1,2})?$/.test(cleaned) && Number(cleaned) <= 1000;
+  const valid = /^\d{1,4}(?:\.\d{1,6})?$/.test(cleaned) && Number(cleaned) <= 1000;
   return valid ? Math.round(Number(cleaned) * 100000000) : null;
 }
 
@@ -49,7 +51,10 @@ function getEstimate() {
   const items = source.rows.filter(row => scenario === 'full' || !row.extra).map(row => {
     let value = Math.round(row.rub * 100);
     let note = row.note;
-    if (row.var === 'repair') value = repair;
+    if (row.var === 'repair') {
+      value = repair;
+      if (value !== defaultRepair) note = 'Изменённый сценарий вместо исходных 50 323 240 ₽. АПС учтена отдельно.';
+    }
     if (row.var === 'quarters') {
       value = Math.round(value * quarters / 4);
       note = 'Расчёт на ' + quarters + ' кв. по 4,65 млн ₽. Лицензия с поддержкой на 12 месяцев стоит 18,60 млн ₽.';
@@ -59,7 +64,8 @@ function getEstimate() {
       note = 'Шесть сотрудников на 12 месяцев с налогами. Второй ИТ-специалист добавляет 1,68 млн ₽ в год. Премии уточняются.';
     }
     sums[row.group] += value ?? 0;
-    return {...row, value, note};
+    const basis = row.var === 'repair' && repair !== defaultRepair ? 'Параметры сценария' : row.source;
+    return {...row, value, note, source: basis};
   });
   const once = valid ? sums.cap + sums.launch : null;
   return {valid, repair, quarters, staff, items, sums, once, total: valid ? once + sums.annual : null};
@@ -72,7 +78,7 @@ function saveView() {
     view: view === 'group' ? view : null,
     item: selected !== (view === 'group' ? 'cap' : 'it') ? selected : null,
     scenario: scenario === 'base' ? scenario : null,
-    repair: current.repair === 3500000000 ? null : current.repair / 100000000,
+    repair: current.repair === defaultRepair ? null : current.repair / 100000000,
     quarters: current.quarters === 4 ? null : current.quarters,
     staff: current.staff === 1 || scenario === 'base' ? null : current.staff
   };
@@ -109,7 +115,7 @@ function noteFor(id) {
   const purchase = sumItems(technology) - cloud;
   const notes = {
     it: 'Аренда облака уже входит в ИТ-смету. На оборудование и монтаж приходится ' + toMillions(purchase) + ' млн ₽, на год работы облака — ' + toMillions(cloud) + ' млн ₽.',
-    premises: 'На ремонт заложено ' + sumFor('repair') + ' млн ₽. Нужна смета строительных работ для площади 504,84 м² с перечнем инженерных систем.',
+    premises: 'Капстрой — ' + sumFor('repair') + ' млн ₽. АПС — ещё 850 000 ₽ из другого источника. Проект, мебель и навигация добавляют 12,70 млн ₽.',
     school: 'Консалтинг и первые интенсивы оплачиваются разово. За платформу заложено ' + sumFor('quarters') + ' млн ₽ за ' + quarters + ' кв. с поддержкой.',
     university: 'Это дополнение к базовому сценарию. Вузу предстоит утвердить штат, формат открытия и расходы на продвижение.',
     cap: 'ИТ-комплект рассчитан на 50 мест с резервом 10%. На плане 51 позиция. Перед закупкой нужно согласовать число рабочих мест.',
@@ -156,6 +162,11 @@ function showBreakdown(flow) {
       const part = element('div', 'line-source');
       part.append(element('b', '', row.name + ' · ' + money.format(row.value / 100) + ' ₽'),
         element('p', '', row.note), element('small', '', row.source));
+      if (row.parts && row.value === defaultRepair) {
+        for (const piece of row.parts) {
+          part.append(element('p', '', piece.name + ' · ' + piece.rub.toLocaleString('ru-RU') + ' ₽'));
+        }
+      }
       box.append(part);
     }
     lines.append(box);
@@ -261,6 +272,33 @@ function renderRows(items) {
   }
 }
 
+function getSupport() {
+  const hardware = current.items.filter(row => row.direction === 'it' && row.group === 'cap');
+  const limit = sumItems(hardware);
+  const mode = byId('form-of-support').value;
+  const raw = byId('aid-sum').value.replace(/\s/g, '').replace(',', '.');
+  const value = mode === 'open' ? 0 : Math.round(Number(raw) * 100);
+  const valid = mode === 'open' || (/^\d+(?:\.\d{1,2})?$/.test(raw) && value <= limit);
+  return {mode, value, limit, valid};
+}
+
+function renderSupport() {
+  const {mode, value, valid} = getSupport();
+  byId('amount-input').hidden = mode === 'open';
+  byId('aid-label').textContent = mode === 'goods' ? 'Стоимость замещаемых позиций, ₽' : 'Возможное финансирование, ₽';
+  byId('aid-warning').hidden = valid;
+  byId('aid-sum').setAttribute('aria-invalid', String(!valid));
+  byId('balance').textContent = current.valid && valid ? money.format((current.total - value) / 100) + ' ₽' : '—';
+  byId('support-status').textContent = mode === 'open' ?
+    'Размер поддержки ещё не согласован. Вычетов нет.' :
+    'Пример для переговоров. Общая стоимость проекта сохраняется. Вариант действует только в этой вкладке.';
+  byId('download-cost').disabled = !(current.valid && valid);
+}
+
+byId('form-of-support').addEventListener('change', renderSupport);
+byId('aid-sum').addEventListener('input', renderSupport);
+
+
 function renderBudget() {
   current = getEstimate();
   const {valid, quarters, sums, total, once, items, staff} = current;
@@ -269,6 +307,9 @@ function renderBudget() {
   byId('grand-total').textContent = valid ? toMillions(total) : '—';
   byId('one-off').textContent = valid ? toMillions(once) : '—';
   byId('op-total').textContent = toMillions(sums.annual);
+  byId('exact-total').textContent = valid ? money.format(total / 100) + ' ₽' : '';
+  byId('exact-once').textContent = valid ? money.format(once / 100) + ' ₽' : '';
+  byId('exact-annual').textContent = money.format(sums.annual / 100) + ' ₽';
   byId('total-label').textContent = quarters === 4 ? 'Запуск и год работы' : 'Всего по сценарию';
   byId('annual-label').textContent = quarters === 4 ? 'Текущие расходы за год' : 'Текущие расходы';
   byId('scenario-name').textContent = scenario === 'full' ? 'Расширенный сценарий' : 'Базовый сценарий';
@@ -296,6 +337,7 @@ function renderBudget() {
     byId('scenario-description').textContent = 'Для пересчёта укажите стоимость ремонта.';
   }
   renderRows(items);
+  renderSupport();
 }
 
 function updateEstimate() {
@@ -329,7 +371,9 @@ byId('repair').addEventListener('input', updateEstimate);
 for (const id of ['quarters', 'staff']) byId(id).addEventListener('change', updateEstimate);
 byId('reset-cost').addEventListener('click', () => {
   scenario = 'full';
-  byId('repair').value = '35';
+  byId('repair').value = byId('repair').defaultValue;
+  byId('form-of-support').value = 'open';
+  byId('aid-sum').value = '0';
   byId('quarters').value = '4';
   byId('staff').value = '1';
   updateEstimate();
@@ -340,7 +384,7 @@ byId('download-cost').addEventListener('click',() => {
   const {items,quarters,sums,once,total} = current;
   const rub = k => wholeRubles.format(k/100);
   const rows = [
-    ['Школа 21 в Московском Политехе','Срез 09.12.2026'],
+    ['Школа 21 в Московском Политехе','Срез 10.12.2026'],
     ['Сценарий',scenario==='full'?'Расширенный':'Базовый'],
     ['Платформа, кварталы',quarters],['Облако, месяцы',12],
     ['ИТ-специалисты в модели ФОТ',scenario==='full'?current.staff:'ФОТ вынесен за пределы сценария'],
@@ -352,6 +396,17 @@ byId('download-cost').addEventListener('click',() => {
   });
   rows.push([],['Разовая потребность',rub(once)],['Текущие расходы',rub(sums.annual)],['Учтённые статьи выбранного сценария',rub(total)],[],
     ['Без оценки','Изыскания, охрана, клининг, коммунальные расходы, связь, страхование, премии, полная эксплуатация и возможные пересечения работ.']);
+  const support = getSupport();
+  rows.push([], ['Обсуждение со Сбером', 'Финансирование закупки или передача оборудования. Объём и сроки не согласованы.'],
+    ['Оборудование без монтажа и облака, руб.', rub(support.limit)],
+    ['Вариант для расчёта', byId('form-of-support').selectedOptions[0].textContent],
+    ['Условная стоимость вклада, руб.', rub(support.value)],
+    ['Потребность из других источников по сценарию, руб.', rub(total - support.value)]);
+  if (current.repair === defaultRepair) {
+    rows.push([], ['Расшифровка капстроя, входит в сумму выше', 'Руб.', 'Условия']);
+    for (const part of repairLine.parts) rows.push([part.name, rub(part.rub * 100), part.note]);
+    rows.push(['Сумма без АПС', rub(defaultRepair)]);
+  }
   const escapeCsv = v => '"'+String(v??'').replaceAll('"','""')+'"';
   const content = '\uFEFF'+rows.map(r=>r.map(escapeCsv).join(';')).join('\r\n');
   const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));
@@ -388,3 +443,10 @@ function setActiveNav(){
 }
 window.addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(setActiveNav)}},{passive:true});setActiveNav();
 
+
+function showLinkedDetails() {
+  const target = byId(location.hash.slice(1));
+  if (target instanceof HTMLDetailsElement) target.open = true;
+}
+window.addEventListener('hashchange', showLinkedDetails);
+showLinkedDetails();
