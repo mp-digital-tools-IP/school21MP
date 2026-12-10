@@ -86,6 +86,7 @@ function saveView() {
     if (value === null) url.searchParams.delete(name);
     else url.searchParams.set(name, value);
   }
+  url.searchParams.delete('offer');
   url.hash = 'budget';
   if (location.href !== url.href) history.replaceState(null, '', url);
 }
@@ -120,7 +121,7 @@ function noteFor(id) {
     university: 'Это дополнение к базовому сценарию. Вузу предстоит утвердить штат, формат открытия и расходы на продвижение.',
     cap: 'ИТ-комплект рассчитан на 50 мест с резервом 10%. На плане 51 позиция. Перед закупкой нужно согласовать число рабочих мест.',
     launch: 'Вместе с оборудованием и подготовкой помещений запуск требует ' + toMillions(sums.cap + sums.launch) + ' млн ₽. Сверить работы поставщиков с техконсалтингом школы.',
-    annual: 'Платформа рассчитана на ' + quarters + ' кв., облако — на 12 месяцев. ' + (scenario === 'full' ? 'ФОТ учтён за полный год с налогами, без премий.' : 'Базовый сценарий учитывает только облако и платформу.')
+    annual: 'Платформа рассчитана на ' + quarters + ' кв., облако — на 12 месяцев. ' + (scenario === 'full' ? 'В ПО первого года включена разовая лицензия на 470 тыс. ₽. ФОТ с налогами, без премий.' : 'Базовый сценарий учитывает только облако и платформу.')
   };
   return notes[id];
 }
@@ -141,6 +142,116 @@ function detailParts(items) {
   return [...parts].sort((a, b) => sumItems(b[1]) - sumItems(a[1]));
 }
 
+// Item prices are expressed in kopecks, including the amount for the whole line.
+const formatRub = k => money.format(k / 100) + ' ₽';
+const linesOf = row => {
+  if (row.var === 'repair' && row.value !== defaultRepair)
+    return [{name:'Ремонт по параметрам сценария',source:'Состав работ требует новой оценки',kopecks:row.value}];
+  if (row.var === 'quarters')
+    return [{...row.lines[0],qty:current.quarters,unit:'кв.',kopecks:row.value}];
+  if (row.var === 'staff' && current.staff === 2)
+    return row.lines.map(x=>x.name==='ИТ-специалист'?{...x,name:'Два ИТ-специалиста',kopecks:x.kopecks+Math.round(source.extraITyear*100)}:x);
+  return row.lines;
+};
+const namedOffer = piece => source.packs.find(pack=>pack.refs.includes(piece.source));
+const amountOf = pieces => pieces.reduce((n,x)=>n+x.kopecks,0);
+function positionNode(piece, compact=false) {
+  const box=element('div','sku-piece');
+  const offer=namedOffer(piece);
+  const title=element('span','sku-name',compact?piece.name.split(' · ').slice(1).join(' · '):piece.name);
+  box.append(title,element('strong','sku-sum',formatRub(piece.kopecks)));
+  const unit=piece.qty ? piece.qty+' '+piece.unit+(piece.qty>1?' × '+(piece.kopecks%piece.qty?'≈ ':'')+formatRub(piece.kopecks/piece.qty):'')+'  ·  ' : '';
+  box.append(element('small','sku-source',unit+piece.source));
+  if(offer) {
+    box.classList.add('sku-offer');
+    const link=element('a','sku-link','Предлагаем Сберу ↗');link.href='#support';
+    link.onclick=()=>{if(byId('sheet-dialog').open) byId('sheet-dialog').close()};
+    box.append(link);
+  }
+  return box;
+}
+function pieceGroup(box,row) {
+  const pieces=linesOf(row);
+  if(pieces.length>30) {
+    const rooms=new Map();
+    for(const entry of pieces) {
+      const area=entry.name.split(' · ')[0];
+      if(!rooms.has(area)) rooms.set(area,[]);
+      rooms.get(area).push(entry);
+    }
+    for(const [area,part] of rooms) {
+      const detail=element('details','room-sum'),summary=element('summary');
+      summary.append(element('span','',area+' · '+part.length),element('strong','',formatRub(amountOf(part))));
+      detail.append(summary,...part.map(piece=>positionNode(piece,true)));box.append(detail);
+    }
+  } else box.append(...pieces.map(piece=>positionNode(piece)));
+}
+function fillTree(flow,lines) {
+  const parts=detailParts(flow.items);
+  for(const [title,rows] of parts) {
+    const box=element('details','line-detail'),summary=element('summary');
+    const partSum=sumItems(rows);
+    const caption=element('span','sku-label',title);
+    const n=rows.flatMap(linesOf).length;
+    caption.append(element('small','', 'Позиций · '+n));
+    summary.append(caption,element('strong','',toMillions(partSum)));
+    summary.style.setProperty('--share',(flow.amount?partSum/flow.amount*100:0)+'%');
+    box.append(summary);
+    for(const row of rows) {
+      const nested=rows.length>1;
+      const part=element(nested?'details':'div','line-source');
+      const heading=element(nested?'summary':'div','sku-head');
+      heading.append(element('b','',row.name),element('strong','',formatRub(row.value)));
+      part.append(heading);
+      if(!nested) heading.classList.add('single-head');
+      const pieces=linesOf(row), match=pieces.filter(namedOffer);
+      if(match.length){
+        part.classList.add('in-offer');
+        const tag=element('a','sku-tag','Сбер · '+formatRub(amountOf(match))+' из этой статьи ↗');
+        tag.href='#support';part.append(tag);
+      }
+      part.append(element('p','',row.note));
+      pieceGroup(part,row);
+      box.append(part);
+    }
+    lines.append(box);
+  }
+  const inOffer=flow.items.flatMap(linesOf).filter(namedOffer);
+  if(inOffer.length) {
+    const a=element('a','branch-offer','Предлагаем Сберу · '+toMillions(amountOf(inOffer))+' млн ₽ ↗');a.href='#support';lines.prepend(a);
+  }
+}
+function openLedger(activeOnly) {
+  const dlg=byId('sheet-dialog');
+  const flow=flowData().find(f=>f.id===selected);
+  const query=byId('sheet-query');
+  const items=activeOnly ? flow.items : current.items;
+  byId('sheet-heading').textContent=activeOnly?flow.name:'Все позиции сметы';
+  const refresh=()=>{
+    const result=byId('sheet-list'); result.replaceChildren();
+    const words=query.value.trim().toLowerCase().split(/\s+/);
+    let qty=0,total=0;
+    for(const row of items) {
+      const subset=linesOf(row).filter(x=>words.every(w=>(row.name+' '+x.name+' '+x.source+' '+(namedOffer(x)?'предложение сбер':'')).toLowerCase().includes(w)));
+      if(!subset.length) continue;
+      const heading=element('h4','',row.name);
+      heading.append(element('span','',formatRub(amountOf(subset))));
+      result.append(heading,...subset.map(x=>positionNode(x)));
+      qty+=subset.length;total+=amountOf(subset);
+    }
+    if(!qty)result.append(element('p','', 'Совпадений нет. Измените запрос.'));
+    byId('sheet-result').textContent='Позиций · '+qty+'    /    '+formatRub(total);
+    result.scrollTop=0;
+  };
+  query.value='';query.oninput=refresh;refresh();dlg.showModal();query.focus();
+}
+byId('all-lines').onclick=()=>openLedger(false);
+byId('branch-lines').onclick=()=>openLedger(true);
+byId('close-sheet').onclick=()=>byId('sheet-dialog').close();
+byId('sheet-dialog').addEventListener('click',e=>{ if(e.target===byId('sheet-dialog')) byId('sheet-dialog').close() });
+
+byId('sheet-query').addEventListener('keydown',e=>{ if(e.key==='Escape'){ e.preventDefault();byId('sheet-dialog').close(); } });
+
 function showBreakdown(flow) {
   selected = flow.id;
   for (const target of document.querySelectorAll('[data-flow]')) {
@@ -153,24 +264,7 @@ function showBreakdown(flow) {
   byId('detail-value').textContent = toMillions(flow.amount) + ' млн ₽ · ' + percent.format(flow.amount / current.total) + ' от общей суммы';
   const lines = byId('detail-lines');
   lines.replaceChildren();
-  for (const [label, rows] of detailParts(flow.items)) {
-    const box = element('details', 'line-detail');
-    const summary = element('summary');
-    summary.append(element('span', '', label), element('strong', '', toMillions(sumItems(rows))));
-    box.append(summary);
-    for (const row of rows) {
-      const part = element('div', 'line-source');
-      part.append(element('b', '', row.name + ' · ' + money.format(row.value / 100) + ' ₽'),
-        element('p', '', row.note), element('small', '', row.source));
-      if (row.parts && row.value === defaultRepair) {
-        for (const piece of row.parts) {
-          part.append(element('p', '', piece.name + ' · ' + piece.rub.toLocaleString('ru-RU') + ' ₽'));
-        }
-      }
-      box.append(part);
-    }
-    lines.append(box);
-  }
+  fillTree(flow,lines);
   byId('detail-note').textContent = noteFor(selected).replaceAll(' млн ₽', '\u00a0млн\u00a0₽');
 }
 
@@ -284,6 +378,7 @@ function getSupport() {
 
 function renderSupport() {
   const {mode, value, valid} = getSupport();
+  paintPacks();
   byId('amount-input').hidden = mode === 'open';
   byId('aid-label').textContent = mode === 'goods' ? 'Стоимость замещаемых позиций, ₽' : 'Возможное финансирование, ₽';
   byId('aid-warning').hidden = valid;
@@ -295,9 +390,60 @@ function renderSupport() {
   byId('download-cost').disabled = !(current.valid && valid);
 }
 
-byId('form-of-support').addEventListener('change', renderSupport);
-byId('aid-sum').addEventListener('input', renderSupport);
-
+let deskCount=55, custom=false;
+const packs=source.packs;
+const packValues=()=>packs.map((pack,i)=>i===0?pack.kopecks/55*deskCount:pack.kopecks);
+const picked=()=>packs.map((_,i)=>byId('pick-'+i).checked?packValues()[i]:0);
+function paintPacks(){
+  const {mode,value,limit,valid}=getSupport();
+  const options=mode==='open'?packs.map(x=>x.kopecks):picked();
+  const proposal=mode==='open'?options.reduce((a,b)=>a+b):value;
+  byId('pack-caption').textContent=mode==='open'?'Предлагаем обсудить':custom?'Свой вариант':'Возможный вклад Сбера';
+  byId('pack-amount').textContent=valid?formatRub(proposal).replace(',00 ₽',' ₽'):'—';
+  byId('pack-share').textContent=valid?percent.format(proposal/limit)+' от стоимости оборудования · '+toMillions(limit)+' млн ₽':'Проверьте сумму';
+  document.querySelectorAll('.pack-rail i').forEach((el,i)=>el.style.width=(valid?(custom?(i===0?proposal:0):options[i])/limit*100:0)+'%');
+  byId('pick-name-0').textContent=deskCount===55?'55 учебных комплектов':'25 комплектов для одного класса';
+  byId('pick-amount-0').textContent=toMillions(packValues()[0])+' млн ₽';
+}
+function syncPacks(){
+  custom=false;
+  const amount=picked().reduce((a,b)=>a+b);
+  const mode=byId('form-of-support');
+  if(mode.value==='open' && amount>0)mode.value='goods';
+  if(!amount){mode.value='open';deskCount=55;}
+  byId('aid-sum').value=wholeRubles.format(amount/100);
+  renderSupport();
+}
+function choosePacks(count,rooms){
+  deskCount=count||55;byId('pick-0').checked=!!count;byId('pick-1').checked=rooms;syncPacks();
+}
+packs.forEach((pack,i)=>{
+  const box=element('div','pack-box');
+  const label=element('label','pack-choice');
+  const check=element('input');check.type='checkbox';check.id='pick-'+i;
+  check.onchange=syncPacks;
+  const name=element('b','',pack.name); name.id='pick-name-'+i;
+  const amount=element('strong','',toMillions(pack.kopecks)+' млн ₽');amount.id='pick-amount-'+i;
+  label.append(check,name,amount);
+  const detail=element('details','pack-lines');
+  detail.append(element('summary','',pack.hint));
+  const pieces=source.rows.flatMap(row=>row.lines).filter(p=>pack.refs.includes(p.source));
+  for (const piece of pieces) detail.append(element('p','',piece.name+' · '+(i===0?'224 421,60 ₽ за комплект':formatRub(piece.kopecks))+' · '+piece.source));
+  box.append(label,detail);byId('pack-choices').append(box);
+});
+byId('both-packs').onclick=()=>choosePacks(55,true);
+byId('one-class').onclick=()=>choosePacks(25,false);
+byId('no-packs').onclick=()=>choosePacks(0,false);
+byId('form-of-support').onchange=()=>{
+  if(byId('form-of-support').value==='open')choosePacks(0,false);
+  else if(!custom && !picked().some(Boolean))choosePacks(55,true);
+  else renderSupport();
+};
+byId('aid-sum').oninput=()=>{
+  custom=true;
+  packs.forEach((_,i)=>byId('pick-'+i).checked=false);
+  renderSupport();
+};
 
 function renderBudget() {
   current = getEstimate();
@@ -324,6 +470,7 @@ function renderBudget() {
     button.disabled = !valid;
   }
   if (valid) {
+    byId('all-lines').textContent='Все позиции · '+items.flatMap(linesOf).length+' ↗';
     renderFlows();
     const it = sumItems(items.filter(item => item.direction === 'it'));
     const extra = sumItems(items.filter(item => item.extra));
@@ -374,6 +521,7 @@ byId('reset-cost').addEventListener('click', () => {
   byId('repair').value = byId('repair').defaultValue;
   byId('form-of-support').value = 'open';
   byId('aid-sum').value = '0';
+  custom=false;deskCount=55;packs.forEach((_,i)=>byId('pick-'+i).checked=false);
   byId('quarters').value = '4';
   byId('staff').value = '1';
   updateEstimate();
@@ -407,6 +555,9 @@ byId('download-cost').addEventListener('click',() => {
     for (const part of repairLine.parts) rows.push([part.name, rub(part.rub * 100), part.note]);
     rows.push(['Сумма без АПС', rub(defaultRepair)]);
   }
+  if(support.mode!=='open'&&!custom) picked().forEach((value,i)=>{ if(value)rows.push(['В составе возможного вклада',byId('pick-name-'+i).textContent,rub(value)]) });
+  rows.push([],['Детализация учтённых статей. Не прибавлять к итогу.'],['Статья','Позиция','Количество','Единица','Руб. за единицу, округлено','Сумма, руб.','Основание','Обсуждение со Сбером']);
+  for(const item of items)for(const piece of linesOf(item)) rows.push([item.name,piece.name,piece.qty,piece.unit,piece.qty?rub(piece.kopecks/piece.qty):'',rub(piece.kopecks),piece.source,namedOffer(piece)?.name||'']);
   const escapeCsv = v => '"'+String(v??'').replaceAll('"','""')+'"';
   const content = '\uFEFF'+rows.map(r=>r.map(escapeCsv).join(';')).join('\r\n');
   const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));
@@ -414,6 +565,10 @@ byId('download-cost').addEventListener('click',() => {
   document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
 });
 renderBudget();
+if(params.get('offer')==='both')choosePacks(55,true);
+if(params.get('offer')==='desks')choosePacks(55,false);
+if(params.get('offer')==='rooms')choosePacks(0,true);
+if(params.get('offer')==='class')choosePacks(25,false);
 if (params.has('repair') || params.has('quarters') || params.has('staff')) openSettings(true);
 
 const photos=[...document.querySelectorAll('.photo')];
@@ -450,3 +605,216 @@ function showLinkedDetails() {
 }
 window.addEventListener('hashchange', showLinkedDetails);
 showLinkedDetails();
+
+
+;(() => {
+  const section = document.getElementById('roadmap');
+  if (!section) return;
+  const board = section.querySelector('#rm-board');
+  const calendar = section.querySelector('#rm-calendar');
+  const info = section.querySelector('#rm-info');
+  const viewButtons = [...section.querySelectorAll('[data-rm-view]')];
+  const mobile = matchMedia('(max-width: 860px)');
+  const poly = 'Московский Политех';
+  const joint = 'Политех и «Школа 21»';
+  const plan = [
+    {
+      key: 'budget', title: 'Бюджет', dates: ['2026-12-10', '2026-12-31'], check: true,
+      when: '10 и 31 декабря 2026', source: 'Пункты 3–4 и повестка встречи',
+      owner: joint, action: 'Сверить общую смету и источники средств. Обсудить со Сбером финансирование закупки или поставку оборудования.',
+      needs: 'Уточнить состав техники, границы работ подрядчиков и источник оплаты пожарной сигнализации.',
+      events: ['10.12 · Обсудить условия партнёрства', '31.12 · Подтвердить выделение средств']
+    },
+    {
+      key: 'law', title: 'Договоры', dates: ['2027-02-01', '2027-06-15'], check: true,
+      when: '1 февраля и 15 июня 2027', source: 'Пункт 5',
+      owner: joint, action: 'Согласовать договор о сотрудничестве и условия доступа к платформе. Уточнить, к какому документу относится каждая из двух дат.',
+      needs: 'Выбрать договорную модель, определить плательщика и проверить требования к лицензированию обучения.',
+      events: ['01.02 и 15.06 · Сроки из проекта карты']
+    },
+    {
+      key: 'design', title: 'Проектирование', dates: ['2027-02-01','2027-02-15','2027-03-15','2027-04-15'],
+      when: 'Февраль — апрель 2027', source: 'Пункты 6–8',
+      owner: 'Политех. Помещение согласуют обе стороны.', action: 'Утвердить границы этажа, входы и число мест. В смете 50 учебных мест, на плане 51 позиция.',
+      needs: 'Сверить требования школы к помещению и инженерным сетям.',
+      events: ['01.02 · Согласовать помещение','15.02 · Утвердить планировку','15.03 · Завершить дизайн-проект','15.04 · Подготовить рабочую документацию']
+    },
+    {
+      key: 'team', title: 'Директор и команда', dates: ['2027-03-01','2027-06-01'],
+      when: '1 марта и 1 июня 2027', source: 'Пункты 17–18',
+      owner: joint, action: 'Согласовать порядок отбора руководителя и дату передачи резюме. После найма «Школа 21» обучает сотрудников.',
+      needs: 'Подтвердить штат и бюджет. Все кандидаты проходят отбор с кадровой службой школы.',
+      events: ['01.03 · Принять директора','01.06 · Нанять ИТ-специалистов и команду по работе с участниками']
+    },
+    {
+      key: 'supplies', title: 'Закупки', dates: ['2027-04-01','2027-05-01','2027-05-15'],
+      when: 'Апрель — май 2027', source: 'Пункты 10–12',
+      owner: 'Политех. Перечень согласует «Школа 21».', action: 'Разделить позиции для закупки вузом и возможной поставки Сбером. Закрепить сроки доставки и монтажа.',
+      needs: 'Уточнить состав оборудования и условия поддержки Сбера.',
+      events: ['01.04 · Согласовать перечень техники','01.05 · Заключить договоры на оборудование','15.05 · Заключить договоры на мебель']
+    },
+    {
+      key: 'build', title: 'Строительные работы', span: ['2027-04-18','2027-07-18'], check: true,
+      when: '18 апреля — 18 июля 2027', source: 'Пункты 9 и 13',
+      owner: poly, action: 'Подтвердить со стройблоком дату начала работ и подготовить этаж к установке мебели к 18 июля.',
+      needs: 'Рабочая документация намечена на 15 апреля. До старта уточнить серверное решение и границы работ по сетям и электрике.',
+      events: ['18.04 · Уточнить старт стройки','18.07 · Завершить работы на этаже']
+    },
+    {
+      key: 'furniture', title: 'Монтаж мебели', span: ['2027-07-19','2027-08-01'],
+      when: '19 июля — 1 августа 2027', source: 'Пункт 14',
+      owner: poly, action: 'Установить мебель по согласованному плану. Сверить число столов, проходы и точки подключения перед монтажом ИТ.',
+      needs: 'Стройблок передаёт готовый этаж. Поставщик доставляет мебель по договору, который планируется заключить к 15 мая.',
+      events: ['14 дней · Сборка и расстановка мебели','02.08 · Старт монтажа ИТ']
+    },
+    {
+      key: 'it', title: 'Монтаж ИТ', span: ['2027-08-02','2027-08-15'],
+      when: '2–15 августа 2027', source: 'Пункт 15',
+      owner: 'Политех и поставщик оборудования', action: 'Смонтировать сеть, компьютеры и мультимедиа. Проверить подключение рабочих мест перед передачей «Школе 21».',
+      needs: 'К 1 августа мебель должна стоять на местах, оборудование — поступить по согласованному перечню.',
+      events: ['14 дней · Монтаж и проверка техники','16.08 · Передача на настройку']
+    },
+    {
+      key: 'test', title: 'Пусконаладка', span: ['2027-08-16','2027-09-05'],
+      when: '16 августа — 5 сентября 2027', source: 'Пункт 16',
+      owner: '«Школа 21»', action: 'Настроить оборудование по плану рабочих мест. Предлагаем вместе пройти путь студента от входа в систему до отправки задания.',
+      needs: 'Поставщик завершает монтаж к 15 августа. Стороны согласуют доступ к платформе и критерии приёмки.',
+      events: ['21 день · Настройка инфраструктуры','06.09 · Плановый старт интенсива']
+    },
+    {
+      key: 'start', title: 'Первый отбор', dates: ['2027-09-06'],
+      when: 'Понедельник, 6 сентября 2027', source: 'Пункты 19–21',
+      owner: joint, action: 'Подтвердить дату интенсива, квоту и порядок зачисления. По правилам школы отбор начинается в понедельник.',
+      needs: 'Проверить платформу, обучить команду и завершить приём заявок. В пункте 19 дата набора требует исправления.',
+      events: ['06.09 · Отбор в кампусе Политеха','Церемония открытия · Дата по согласованию']
+    }
+  ];
+  const msDay = 86400000;
+  const day = iso => Date.parse(iso + 'T00:00:00Z') / msDay;
+  const short = iso => iso.slice(8) + '.' + iso.slice(5, 7);
+  const months = ['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+  let lastWeeks = false;
+  let active = plan[0];
+  const el = (tag, cls, content) => {
+    const node = document.createElement(tag);
+    node.className = cls;
+    if (content !== undefined) node.textContent = content;
+    return node;
+  };
+  function details(stage) {
+    active = stage;
+    const chosen = calendar.querySelector('[data-rm-key="' + stage.key + '"]');
+    for (const button of calendar.querySelectorAll('[data-rm-key]')) {
+      button.setAttribute('aria-pressed', String(button === chosen));
+    }
+    const title = el('h3', 'rm-name', stage.title);
+    title.id = 'rm-stage';
+    const list = el('ul', 'rm-outcomes');
+    for (const event of stage.events) list.append(el('li', '', event));
+    info.replaceChildren(
+      el('p', 'rm-date', stage.when), title,
+      el('p', 'rm-owner', stage.owner), list,
+      el('strong', 'rm-sub', 'Что сделать'), el('p', '', stage.action),
+      el('strong', 'rm-sub', 'От чего зависит'), el('p', '', stage.needs),
+      el('p', 'rm-source', stage.source)
+    );
+    if (mobile.matches) chosen.after(info);
+    else if (info.parentNode === calendar) calendar.after(info);
+  }
+
+  function render() {
+    // ISO calendar dates, both endpoints included. A deadline has no inferred start.
+    const left = day(lastWeeks ? '2027-07-18' : '2026-12-01');
+    const end = day(lastWeeks ? '2027-09-07' : '2027-10-01');
+    const pct = n => (n - left) * 100 / (end - left);
+    const rows = lastWeeks ? plan.slice(-5) : plan;
+    const axis = el('div', 'rm-axis');
+    axis.setAttribute('aria-hidden', 'true');
+    const boundaries = [];
+    for (let cursor = left; cursor < end;) {
+      const current = new Date(cursor * msDay);
+      const month = current.getUTCMonth();
+      const next = Math.min(end, Date.UTC(current.getUTCFullYear(), month + 1, 1) / msDay);
+      const name = lastWeeks ? ['18–31 июля', 'Август', '1–6 сен.'][month-6] : months[month];
+      const label = el('span', '', name);
+      label.style.width = (pct(next) - pct(cursor)) + '%';
+      boundaries.push(pct(cursor));
+      axis.append(label);
+      cursor = next;
+    }
+    const head = el('div', 'rm-head');
+    head.append(el('span', '', lastWeeks ? '2027 год' : 'Дек. 2026 — сен. 2027'), axis);
+    calendar.classList.toggle('rm-zoom', lastWeeks);
+    calendar.replaceChildren(head);
+    for (const stage of rows) {
+      const row = el('button', 'rm-row');
+      row.type = 'button';
+      row.dataset.rmKey = stage.key;
+      row.setAttribute('aria-controls', info.id);
+      row.setAttribute('aria-label', stage.title + '. ' + stage.when + '. ' + stage.events.join('. '));
+      const track = el('span', 'rm-track');
+      track.setAttribute('aria-hidden','true');
+      for (const pos of boundaries) {
+        const rule = el('i', 'rm-rule');
+        rule.style.left = pos + '%';
+        track.append(rule);
+      }
+      const finishOnly = lastWeeks && stage.key === 'build';
+      const dates = finishOnly ? [stage.span[1]] : stage.dates;
+      let caption, anchor, before;
+      if (dates) {
+        for (const date of dates) {
+          const dot = el('i', 'rm-tick' + (stage.check && !finishOnly ? ' rm-pending' : ''));
+          dot.style.left = pct(day(date) + .5) + '%';
+          track.append(dot);
+        }
+        anchor = pct(day(dates.at(-1)) + .5);
+        before = anchor > 75;
+        caption = short(dates.at(-1));
+        if (dates.length > 1) caption = 'до ' + caption;
+      } else {
+        const [start, finish] = stage.span;
+        const x1 = pct(day(start));
+        const x2 = pct(day(finish)+1);
+        const block = el('i', 'rm-block');
+        block.style.left = x1 + '%';
+        block.style.width = (x2-x1) + '%';
+        track.append(block);
+        if (stage.check) {
+          const dot = el('i', 'rm-tick rm-pending');
+          dot.style.left = x1 + '%';
+          track.append(dot);
+        }
+        before = x2 > 75;
+        anchor = before ? x1 : x2;
+        caption = short(start) + ' – ' + short(finish);
+      }
+      const tag = el('span', 'rm-tag' + (before ? ' rm-before' : ''), caption);
+      tag.style.left = anchor + '%';
+      track.append(tag);
+      row.append(el('span', 'rm-label', finishOnly ? 'Завершение стройки' : stage.title), track, el('span', 'rm-compact', caption));
+      row.addEventListener('click', () => {
+        details(stage);
+        if (mobile.matches) row.scrollIntoView({block:'start'});
+      });
+      calendar.append(row);
+    }
+    details(rows.includes(active) ? active : rows[0]);
+    for (const button of viewButtons) button.setAttribute('aria-pressed', String((button.dataset.rmView === 'last') === lastWeeks));
+  }
+  for (const button of viewButtons) {
+    button.addEventListener('click', () => {
+      lastWeeks = button.dataset.rmView === 'last';
+      active = lastWeeks ? plan.find(s => s.key === 'furniture') : plan[0];
+      render();
+    });
+  }
+  mobile.addEventListener('change', () => details(active));
+  render();
+  board.hidden = false;
+})();
+
+if (location.hash==='#roadmap' && ['test','it','furniture'].includes(params.get('stage'))) {
+  document.querySelector('[data-rm-view="last"]').click();
+  document.querySelector('[data-rm-key="'+params.get('stage')+'"]')?.click();
+}

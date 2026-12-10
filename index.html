@@ -4,8 +4,8 @@
 <title>Кампус Школы 21 — Московский Политех</title>
 <meta name="description" content="Проект кампуса Школы 21 в Московском Политехе. Образовательные программы, интерактивная смета, этапы запуска и планировка кампуса.">
 <meta name="theme-color" content="#163e37"><link rel="icon" href="data:,">
-<link rel="stylesheet" href="assets/inter.css"><link rel="stylesheet" href="style.css?v=meeting10">
-<script defer src="finance-data.js?v=meeting10"></script><script defer src="app.js?v=meeting10"></script></head><body>
+<link rel="stylesheet" href="assets/inter.css"><link rel="stylesheet" href="style.css?v=campus12">
+<script defer src="finance-data.js?v=campus12"></script><script defer src="app.js?v=campus12"></script></head><body>
 <a class="skip" href="#content">Перейти к содержанию</a>
 <header class="mast"><div class="wrap mast-in"><a class="brand" href="#top"><span aria-hidden="true" class="brand-symbol">21</span><span>Московский Политех</span></a><span class="mast-note"><a class="start-meeting" href="show.html">Показ для встречи <span aria-hidden="true">↗</span></a><time datetime="2026-12-10">10.12.2026</time></span></div></header>
 
@@ -14,6 +14,7 @@
     <div>
       <h1 id="project-name">Кампус Школы <span>21</span></h1>
       <p class="lead">Студенты Политеха будут выполнять ИТ-проекты и проверять работы друг друга. Первый поток предлагаем провести на площадке партнёра, пока университет готовит свой кампус.</p>
+      <div class="quick-trip"><a href="#roadmap">Дорожная карта ↓</a><a href="model.html#walk">Пройти по кампусу ↗</a></div>
     </div>
     <dl class="project-facts">
       <div><dt>Мест по смете</dt><dd>50</dd></div>
@@ -23,7 +24,7 @@
   </section>
 </div>
 <nav class="nav" aria-label="Разделы проекта"><div class="wrap navin">
-  <a href="#budget">Смета</a><a href="#overview">Проект</a><a href="#education">Образование</a>
+  <a href="#budget">Смета</a><a href="#support">Предложение Сберу</a><a href="#overview">Проект</a><a href="#education">Образование</a>
   <a href="#roadmap">Дорожная карта</a><a href="#growth">Развитие</a><a href="#campus">Интерьеры и 3D</a><a href="#sources">Источники</a>
 </div></nav>
 <main class="wrap mainbody">
@@ -31,9 +32,9 @@
 <section id="budget" class="section" aria-labelledby="budget-title">
   <div class="sectionhead budget-heading">
     <h2 id="budget-title">Предварительная смета</h2>
-    <a class="text-btn" href="assets/brief.pdf" target="_blank" rel="noopener">Презентация · PDF <span aria-hidden="true">↗</span></a>
+    <a class="text-btn" href="assets/brief.pdf?v=campus12" target="_blank" rel="noopener">Презентация · PDF <span aria-hidden="true">↗</span></a>
   </div>
-  <p class="funding-intro">Просим Сбер рассмотреть финансирование закупки или поставку оборудования по согласованному перечню. Размер поддержки предстоит определить. В смете показана полная стоимость проекта. <a href="#support">Варианты участия</a></p>
+  <div class="intro-ask"><strong>14,20 млн ₽</strong><span><b>Предлагаем Сберу оснастить два класса и две переговорные</b>55 учебных комплектов и техника для переговорных. Поставка или финансирование обсуждаются.</span><a href="#support">Выбрать позиции ↓</a></div>
   <div class="calculator">
     <div class="totals" aria-live="polite" aria-atomic="true">
       <div class="total-primary">
@@ -74,13 +75,14 @@
           </div>
           <div class="flow-choices" id="flow-choices" role="group" aria-label="Расходы по направлениям"></div>
         </div>
-        <p class="flow-tip">Чем шире поток, тем больше сумма. Выберите его, чтобы посмотреть статьи и источники.</p>
+        <p class="flow-tip">Выберите направление и раскройте статью. Внутри — количество, цена и источник. Поиск доступен по кнопке «Все позиции».</p>
       </div>
       <aside class="breakdown" id="breakdown" aria-labelledby="detail-heading">
         <div class="detail-title" aria-live="polite" aria-atomic="true">
           <h3 id="detail-heading"></h3>
           <p id="detail-value"></p>
         </div>
+        <div class="ledger-buttons"><button id="branch-lines" class="text-btn">Позиции раздела ↗</button><button id="all-lines" class="text-btn">Все позиции ↗</button></div>
         <div id="detail-lines" role="group" aria-label="Статьи в миллионах рублей и их источники"></div>
         <p class="detail-note" id="detail-note"></p>
       </aside>
@@ -91,14 +93,18 @@
       <button class="text-btn" id="download-cost">Скачать расчёт CSV <span aria-hidden="true">↓</span></button>
     </div>
   </div>
-  <section id="support" class="sber" aria-labelledby="sber-title">
-    <div><p class="kicker">Предложение Сберу</p><h3 id="sber-title">Поддержка оснащения кампуса</h3>
-    <p>Оборудование в смете стоит <b>48 436 504,60 ₽</b>. Это стоимость перечня для обсуждения. Объём вклада определим вместе со Сбером. Монтаж и облако в перечень техники не входят.</p>
-    <p>Предлагаем согласовать состав, способ передачи, оценку и срок. Поставка уменьшит потребность в закупке только по тем позициям, которые она заменит.</p></div>
-    <div class="sim"><label for="form-of-support">Вариант участия</label><select id="form-of-support"><option value="open">Объём пока обсуждается</option><option value="money">Финансирование закупки</option><option value="goods">Поставка оборудования</option></select>
+<section id="support" class="sber" aria-labelledby="sber-title">
+    <div class="pack-intro"><p class="kicker">Предложение Сберу · на обсуждение</p><h3 id="sber-title">Два класса и две переговорные</h3>
+    <p>Просим Сбер поставить оборудование или профинансировать закупку. Состав и сроки предстоит согласовать. Выберите позиции, чтобы пересчитать возможный вклад.</p>
+    <div id="pack-choices"></div>
+    <div class="pack-presets"><button id="both-packs">Оба направления</button><button id="one-class">Один класс · 25 мест</button><button id="no-packs">Сбросить</button></div>
+    <p class="pack-note">На плане 51 позиция, в расчёте 50 мест и резерв техники. До закупки нужно сверить количество и модель моноблока. Монтаж и облако в предложение не входят.</p></div>
+    <div class="sim"><div class="pack-num"><span id="pack-caption">Предлагаем обсудить</span><strong id="pack-amount">14 201 616 ₽</strong><div class="pack-rail"><i></i><i></i></div><small id="pack-share"></small></div>
+    <label for="form-of-support">Вариант участия</label><select id="form-of-support"><option value="open">Объём пока обсуждается</option><option value="money">Финансирование закупки</option><option value="goods">Поставка оборудования</option></select>
     <div id="amount-input" hidden><label for="aid-sum" id="aid-label">Возможный вклад, ₽</label><input id="aid-sum" inputmode="decimal" value="0" aria-describedby="aid-warning"></div>
     <p id="aid-warning" role="alert" hidden>Укажите от 0 до 48 436 504,60 ₽, до копеек.</p>
-    <div class="balance" aria-live="polite"><span>Потребность из других источников по сценарию</span><strong id="balance">172,55 млн ₽</strong><small id="support-status">Поддержка пока не согласована.</small></div></div>
+    <div class="balance" aria-live="polite"><span>Потребность из других источников по сценарию</span><strong id="balance">172,55 млн ₽</strong><small id="support-status">Поддержка пока не согласована.</small></div>
+    <a class="pitch-link" href="show.html#partner">Открыть предложение для показа ↗</a></div>
   </section>
   <details class="fold" id="construction"><summary>Капстрой · 50 323 240 ₽ и отдельно АПС · 850 000 ₽</summary><div class="fold-in">
     <p>Исходный расчёт от 9 декабря. Все три вида покрытия входят в итог. Если в параметрах указана другая сумма капстроя, она заменяет его общий итог только в выбранном сценарии.</p>
@@ -121,7 +127,7 @@
 </section>
 <section id="overview" class="section overview">
 <div><p class="kicker">Проект</p><h2>Как запустить первый поток</h2><p class="intro">Предлагаем начать с одного проекта в рамках «Цифровой кафедры». До набора деканат определит, кому зачтут результат, а партнёр подтвердит площадку, квоту и стоимость сопровождения.</p><p class="minor">После защиты сравним число зачисленных, число защитивших проект и число студентов, которым вуз зачёл результат. Так можно оценить стоимость обучения на одного выпускника и решить, стоит ли расширять набор.</p></div>
-<aside class="meeting"><div class="meeting-date"><span>Встреча со «Школой 21»</span><time datetime="2026-12-10T11:00:00+03:00">10 декабря · 11:00</time></div><p>Действующий кампус партнёра, Москва, ул. Вятская, 27, стр. 42.</p><ul><li>Сколько студентов примет партнёр, когда и по какой цене?</li><li>Можно ли провести пилот по UX/UI и зачесть его в «Цифровой кафедре»?</li><li>Как провести «А24» для 600 человек и организовать встречу с продуктовой командой по программам РУДН?</li><li>Какую часть оснащения Сбер готов профинансировать или поставить?</li><li>Какие договоры и лицензии нужны, как отбираем руководителя и к какому сроку передаём резюме?</li></ul></aside>
+<aside class="meeting"><div class="meeting-date"><span>Встреча со «Школой 21»</span><time datetime="2026-12-10T11:00:00+03:00">10 декабря · 11:00</time></div><p>Действующий кампус партнёра, Москва, ул. Вятская, 27, стр. 42.</p><ul><li>Сколько студентов примет партнёр, когда и по какой цене?</li><li>Можно ли провести пилот по UX/UI и зачесть его в «Цифровой кафедре»?</li><li>Как провести «А24» для 600 человек и организовать встречу с продуктовой командой по программам РУДН?</li><li>Готов ли Сбер поставить 55 учебных комплектов и технику для двух переговорных или профинансировать закупку?</li><li>Какие договоры и лицензии нужны, как отбираем руководителя и к какому сроку передаём резюме?</li></ul></aside>
 </section>
 <section id="education" class="section"><p class="kicker">Образование</p><h2>Что будет делать студент</h2><p class="intro narrow">Для пилота по UX/UI предлагаем путь от исследования пользователей до защиты прототипа. Учебный блок и партнёр ещё согласуют программу и форму зачёта.</p>
 <div class="journey"><div><h3>Отбор</h3><p>Студент подаёт заявку и проходит интенсив. До набора публикуем условия отбора, число мест и расписание, совместимое с занятиями в вузе.</p></div><div><h3>Практика</h3><p>Участник изучает задачу пользователя, собирает прототип и получает обратную связь от других участников. Куратор вуза следит за ходом проекта.</p></div><div><h3>Зачёт результата</h3><p>Студент защищает прототип и добавляет его в портфолио. Деканат сверяет результат с критериями модуля и оформляет зачёт по согласованным правилам.</p></div></div>
@@ -133,15 +139,45 @@
 <article><div class="dotlabel brown">Дополнительный материал</div><h3>Менеджер ИТ-проекта</h3><p>216 часов за 36 недель. Управление цифровой трансформацией, аналитика данных, продуктовая мастерская и защита MVP перед заказчиком.</p><p class="question">Уточнить место этой программы в предложении для Политеха.</p></article></div>
 <details class="fold"><summary>Что означает «продукт РУДН» в переписке</summary><div class="fold-in"><p>18 ноября партнёр назвал продукт согласованным. 8 декабря упомянул ML и ИИ-инженера и приложил также карточку менеджера ИТ-проекта. Сам РУДН публикует направления «ИИ-инженер» и «Цифровой заказчик». Для Политеха нужен единый перечень с версией программы, целевой аудиторией, сроками и правами на использование. <a href="https://www.rudn.ru/media/events/a2a4809e-c5d2-4d88-bf48-3f2e68bf5cf4">Описание набора РУДН ↗</a></p></div></details>
 </section>
-<section id="roadmap" class="section"><p class="kicker">Дорожная карта</p><h2>От согласования до первого потока</h2><p class="intro narrow">Это план партнёра в сентябрьской редакции. Первый отбор и торжественное открытие — два отдельных события. Дата церемонии открыта.</p>
-<div class="timeline">
-<article><time>Янв. — нояб. 2026</time><div><h3>Требования, варианты и эскиз</h3><p>Стороны обменялись требованиями и финансовыми моделями на 50 и 100 мест. Университет подготовил вариант расстановки. Партнёр запросил обратную связь по смете, программе, директору и срокам.</p></div><span>Есть материалы</span></article>
-<article><time>Декабрь 2026</time><div><h3>Параметры сотрудничества и бюджет</h3><p>Встреча 10 декабря. Согласовать пилот, форму поддержки Сбера, договорную модель и требования к лицензированию образовательной деятельности. Определить порядок отбора руководителя и дату отправки резюме. В карте бюджет должен быть доведён до 31 декабря. Подтверждение финансирования предстоит получить.</p></div><span>Требует решения</span></article>
-<article><time>Фев. — март 2027</time><div><h3>Помещение, планировка и директор</h3><p>До 1 февраля — согласовать помещение, до 15 февраля — планировку. До 1 марта — трудоустроить директора, до 15 марта — завершить дизайн-проект.</p></div><span>План</span></article>
-<article><time>Апр. — июнь 2027</time><div><h3>Закупки, стройка и команда</h3><p>До 1 апреля — согласовать перечень оборудования, до 15 апреля — рабочую документацию. Старт СМР предложен на 18 апреля. Договоры на оборудование и мебель — 1 и 15 мая, комьюнити- и ИТ-команда — до 1 июня.</p></div><span>План</span></article>
-<article><time>Июль — 5 сент. 2027</time><div><h3>Готовность к учебному процессу</h3><p>Завершить СМР к 18 июля. Смонтировать мебель к 1 августа и ИТ к 15 августа. С 16 августа по 5 сентября партнёр проводит пусконаладку. Университету нужна совместная проверка рабочего места студента.</p></div><span>План</span></article>
-<article><time>6 сентября 2027</time><div><h3>Первый отборочный интенсив</h3><p>Понедельник — ориентир начала «бассейна». Перед набором подтвердить площадку, готовность платформы, состав команды и условия зачисления.</p></div><span>Целевая дата</span></article></div>
-<details class="fold"><summary>Какие даты надо исправить или подтвердить</summary><div class="fold-in"><p>Срок формирования бюджета 15.10.2026 уже прошёл. В п. 19 карты набор стоит на 15.06.2026 при интенсиве в сентябре 2027 года. В п. 5 указаны 01.02 и 15.06.2027 для юридического оформления — требуется привязка к конкретным договорам. Октябрьская портфельная карточка носила предварительный характер.</p></div></details></section>
+<section id="roadmap" class="section" aria-labelledby="rm-title">
+  <p class="kicker">Проект дорожной карты</p>
+  <h2 id="rm-title">Первый отбор намечен на 6 сентября 2027 года</h2>
+  <p class="intro">После стройки остаётся ровно семь недель. На мебель и монтаж ИТ отведено по две недели, на настройку платформы — три. Между этапами нет свободных дней.</p>
+  <div class="rm-board" id="rm-board" hidden>
+    <div class="rm-tools">
+      <div class="rm-period" role="group" aria-label="Масштаб дорожной карты">
+        <button type="button" data-rm-view="all" aria-pressed="true">Весь план</button>
+        <button type="button" data-rm-view="last" aria-pressed="false">Последние 7 недель</button>
+      </div>
+      <div class="rm-key" aria-hidden="true">
+        <span><i class="rm-tick"></i>Срок</span>
+        <span><i class="rm-duration"></i>Работы</span>
+        <span><i class="rm-tick rm-pending"></i>Уточнить</span>
+      </div>
+    </div>
+    <div class="rm-layout">
+      <div id="rm-calendar"></div>
+      <aside class="rm-info" id="rm-info" aria-live="polite" aria-labelledby="rm-stage"></aside>
+    </div>
+    <div class="rm-credit">Основание — проект дорожной карты от 24 сентября и повестка встречи 10 декабря 2026 года. Зависимости предложены для обсуждения.</div>
+  </div>
+  <noscript>
+    <p class="minor">Ориентиры партнёра на 2027 год. До 15 февраля нужно согласовать планировку, до 1 марта принять директора, до 15 апреля подготовить рабочую документацию. Начало стройки 18 апреля требует подтверждения. Срок договоров на оборудование и мебель — 1 и 15 мая, найма команды — 1 июня. Завершение стройки намечено на 18 июля, установка мебели — с 19 июля по 1 августа, монтаж ИТ — со 2 по 15 августа. «Школа 21» проводит пусконаладку с 16 августа по 5 сентября.</p>
+  </noscript>
+  <details class="fold" id="rm-questions">
+    <summary>Какие даты нужно согласовать</summary>
+    <div class="fold-in">
+      <ul>
+        <li><b>Бюджет.</b> В пункте 3 смету предлагалось утвердить к 15 октября 2026 года. Уточнить статус и подтвердить срок выделения средств — 31 декабря 2026 года.</li>
+        <li><b>Договоры.</b> В пункте 5 указаны 1 февраля и 15 июня 2027 года. Закрепить дату за каждым договором, включая доступ к платформе, и уточнить требования к образовательной лицензии.</li>
+        <li><b>Стройка.</b> Стройблоку нужно подтвердить старт 18 апреля 2027 года. Сдвиг завершения за 18 июля сократит время на оснащение кампуса.</li>
+        <li><b>Набор.</b> В пункте 19 стоит 15 июня 2026 года. Сторонам нужно уточнить год и дату начала приёма заявок. Срок передачи резюме директора также открыт.</li>
+        <li><b>Два разных старта.</b> Для пилота на площадке партнёра нужно отдельно согласовать дату, программу, квоту и цену. Для своего кампуса 6 сентября — ориентир начала отбора. Дату торжественного открытия стороны определят отдельно.</li>
+      </ul>
+    </div>
+  </details>
+</section>
+
 <section id="growth" class="section"><p class="kicker">Развитие</p><h2>Как кампус будет работать</h2><p class="intro narrow">Три шага для обсуждения на встрече. Ёмкость помещения измеряется в рабочих местах, охват обучения — в людях за период. Для расчёта потока нужны расписание и фактическая загрузка.</p>
 <div class="growth-grid"><article><h3>Начать у партнёра</h3><p>Учебный блок и «Школа 21» согласуют внешнюю площадку, квоту, стоимость и даты отбора. Координатор вуза ведёт список заявок и сверяет зачисление.</p><strong>Результат</strong><p>Письменное подтверждение квоты и календарь пилота.</p></article>
 <article><h3>Открыть свой поток</h3><p>Директор отвечает за набор и команду. ИТ и стройблок передают готовый этаж. Деканат утверждает результаты обучения и порядок зачёта.</p><strong>Результат</strong><p>Проверенное рабочее место, расписание и первый зачисленный поток.</p></article>
@@ -153,14 +189,15 @@
 <article><h3>Сеченовский университет</h3><p>В годовой программе трёхнедельный интенсив предшествует двум семестрам с общей основой и вариативным модулем. За два года университет сообщил о 1 700 участниках и 329 получателях сертификатов по итогам трёх выпусков.</p><p class="application"><b>Для Политеха</b> — встроить модуль в расписание факультета и различать участников отбора, учащихся и выпускников.</p><div class="links"><a href="https://21.sechenov.ru/">Программа ↗</a><a href="https://sechenov.ru/news/news/sechenovskiy-universitet-i-shkola-21-zapustili-meditsinskoe-napravlenie-obucheniya-v-regionakh-stran/">Итоги работы ↗</a></div></article>
 <article><h3>Саратов и Уфа</h3><p>СГМУ объявил набор в мультикампусную программу с круглосуточным доступом. БГМУ набирает студентов на медицинский трек в кампусе Уфы, среди направлений указаны SQL, Python и UX/UI.</p><p class="application"><b>Для Политеха</b> — проверить запуск на чужой площадке, письменно согласовать часы доступа, места и сопровождение студентов.</p><div class="links"><a href="https://priem.sgmu.ru/university/press-center/obyavleniya2/otkryta-registratsiya-na-pervyy-otborochnyy-intensiv-tsifrovogo-kampusa-shkola-21-saratov/">Набор СГМУ ↗</a><a href="https://www.bashgmu.ru/news/89322/">Условия БГМУ ↗</a></div></article></div>
 </section>
-<section id="campus" class="section"><div class="sectionhead"><div><p class="kicker">Пространство</p><h2>Кампус изнутри</h2></div><a class="text-btn" href="assets/interiors.pdf" target="_blank" rel="noopener">Альбом для показа · PDF <span>↗</span></a></div>
+<section id="campus" class="section"><div class="sectionhead"><div><p class="kicker">Пространство</p><h2>Кампус изнутри</h2></div><a class="text-btn" href="assets/interiors.pdf?v=campus12" target="_blank" rel="noopener">Альбом для показа · PDF <span>↗</span></a></div>
 <p class="intro narrow">Предложение Политеха — 8-й этаж на ул. Прянишникова, 2А. На плане два класса на 26 и 25 мест. Смета рассчитана на 50 мест с резервом техники. Этаж и назначение дополнительной позиции предстоит согласовать. Отделка и освещение на визуализациях условны.</p>
+<div class="walk-panel"><a class="btn primary" href="model.html#walk">Прогулка по кампусу ↗</a><p>Выберите точку на мини-карте. Идите стрелками или WASD, поворачивайте обзор мышью. На телефоне используйте экранные кнопки.</p></div>
 <div class="gallery">
-<figure><button class="photo" data-image="0" aria-label="Увеличить вид учебного класса 1"><img src="assets/class-wide.webp" loading="lazy" alt="Класс с бирюзовыми акцентами и рядами моноблоков"><i aria-hidden="true">↗</i></button><figcaption><div><h3>Учебный класс 1</h3><span>Семь рядов, 26 позиций по плану</span></div><b>75,56 м²</b></figcaption></figure>
-<figure><button class="photo" data-image="1" aria-label="Увеличить вид учебного класса 2"><img src="assets/class-two.webp" loading="lazy" alt="Второй класс с фиолетовыми торцами и подвесными светильниками"><i aria-hidden="true">↗</i></button><figcaption><div><h3>Учебный класс 2</h3><span>Пять рядов по пять позиций</span></div><b>69,30 м²</b></figcaption></figure>
-<figure><button class="photo" data-image="2" aria-label="Увеличить общий вид общественного пространства"><img src="assets/common-wide.webp" loading="lazy" alt="Две группы шестигранных столов с зелёными креслами и боковыми перегородками"><i aria-hidden="true">↗</i></button><figcaption><div><h3>Общественное пространство</h3><span>Две группы столов для команд</span></div><b>75,28 м²</b></figcaption></figure>
+<figure><button class="photo" data-image="0" aria-label="Увеличить вид учебного класса 1"><img src="assets/class-wide.webp?v=campus12" loading="lazy" alt="Учебный класс с ноутбуками и бирюзовыми светильниками"><i aria-hidden="true">↗</i></button><figcaption><div><h3>Класс 1 · вариант с ноутбуками</h3><span>26 мест по плану. В смете остаются моноблоки</span></div><b>75,56 м²</b></figcaption></figure>
+<figure><button class="photo" data-image="1" aria-label="Увеличить вид учебного класса 2"><img src="assets/class-two.webp?v=campus12" loading="lazy" alt="Второй класс с фиолетовыми торцами и подвесными светильниками"><i aria-hidden="true">↗</i></button><figcaption><div><h3>Класс 2 · моноблоки</h3><span>25 позиций по плану</span></div><b>69,30 м²</b></figcaption></figure>
+<figure><button class="photo" data-image="2" aria-label="Увеличить общий вид общественного пространства"><img src="assets/common-wide.webp?v=campus12" loading="lazy" alt="Две группы шестигранных столов с зелёными креслами и боковыми перегородками"><i aria-hidden="true">↗</i></button><figcaption><div><h3>Общая зона</h3><span>Вариант вывески «Московский Политех × Школа 21»</span></div><b>75,28 м²</b></figcaption></figure>
 <figure><button class="photo" data-image="3" aria-label="Увеличить вид общественного пространства от окна"><img src="assets/common-side.webp" loading="lazy" alt="Крупный вид на модульный стол у окна и зигзагообразные перегородки"><i aria-hidden="true">↗</i></button><figcaption><div><h3>Рабочая группа у окна</h3><span>Второй ракурс общественного пространства</span></div></figcaption></figure></div>
-<div class="model-card"><div><h3>План и интерактивная 3D-модель</h3><p>Поверните этаж, войдите в класс или откройте исходную расстановку. Рабочие места подсчитаны по чертежу. Точные отметки, проходы и комплектацию уточняет проектировщик.</p><a class="btn outline" href="model.html">Открыть модель <span>↗</span></a> <a class="btn outline" href="model.html#doors">Входы по плану ↗</a></div><a class="modelpic" href="model.html" aria-label="Открыть 3D-модель кампуса"><img src="assets/model.webp?v=10" loading="lazy" alt="Аксонометрия этажа с двумя классами"></a></div>
+<div class="model-card"><div><h3>План и интерактивная 3D-модель</h3><p>Переключайтесь между макетом, исходным планом и видом от первого лица. Рабочие места подсчитаны по чертежу. Точные отметки, проходы и комплектацию уточняет проектировщик.</p><a class="btn outline" href="model.html">Открыть модель <span>↗</span></a> <a class="btn outline" href="model.html#doors">Входы по плану ↗</a></div><a class="modelpic" href="model.html" aria-label="Открыть 3D-модель кампуса"><img src="assets/model.webp?v=10" loading="lazy" alt="Аксонометрия этажа с двумя классами"></a></div>
 <details class="fold"><summary>Что проверить перед утверждением расстановки</summary><div class="fold-in"><ul><li>В ТЗ v3 предусмотрен резерв АРМ 10%. Смета на 55 студенческих компьютеров соответствует 50 местам с таким резервом. На чертеже насчитана 51 позиция — нужно уточнить её назначение и запас.</li><li>Типовой гайд описывает кластеры на 50–70 мест. Для двух меньших залов согласовать адаптацию, шаг рядов, доступность и акустику.</li><li>В экспликации есть общественное пространство и переговорная. Комплект оборудования конференц-зала оценён примерно в 13,05 млн ₽. Нужна привязка к помещению и сценарию работы.</li></ul></div></details>
 </section>
 <section id="sources" class="section sources"><p class="kicker">Основания и версии</p><h2>Из чего собран проект</h2>
@@ -169,5 +206,9 @@
 </section>
 </main>
 <footer class="pagefoot"><div class="wrap"><b>Московский Политех</b><span>Школа 21 · проект кампуса</span><a href="#top">Наверх ↑</a></div></footer>
+<dialog id="sheet-dialog" aria-labelledby="sheet-heading"><div class="ledger-in">
+<div class="ledger-head"><h3 id="sheet-heading">Все позиции сметы</h3><button id="close-sheet" aria-label="Закрыть список">×</button></div>
+<input id="sheet-query" type="search" placeholder="Найти по названию, статье или ячейке" aria-label="Поиск по смете" autocomplete="off">
+<div id="sheet-result" role="status"></div><div id="sheet-list" tabindex="0"></div></div></dialog>
 <dialog id="lightbox" aria-labelledby="dialog-title"><div class="light-head"><h2 id="dialog-title"></h2><button id="close-light" autofocus aria-label="Закрыть просмотр">Закрыть ×</button></div><img id="light-image" alt=""><div class="light-foot"><button id="prev" aria-label="Предыдущий вид">← Назад</button><span id="light-count"></span><button id="next" aria-label="Следующий вид">Вперёд →</button></div></dialog>
 </body></html>

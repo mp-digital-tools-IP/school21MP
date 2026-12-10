@@ -7,8 +7,8 @@
   <title>Школа 21 в Московском Политехе — рабочая встреча 10 декабря</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="assets/inter.css">
-  <link rel="stylesheet" href="show.css">
-  <script defer src="finance-data.js?v=meeting10"></script>
+  <link rel="stylesheet" href="show.css?v=campus12">
+  <script defer src="finance-data.js?v=campus12"></script>
   <script>
 window.addEventListener('DOMContentLoaded', () => {
   'use strict';
@@ -73,13 +73,22 @@ window.addEventListener('DOMContentLoaded', () => {
       item.append(label('span',name),bar,label('b',value.toLocaleString('ru-RU')));
       byId('works').append(item);
     }
-    for(const row of tech) {
-      const line = document.createElement('div');
-      line.className = 'equipment-row';
-      line.append(label('span',row.name),label('b',amount(sum([row]))+' млн ₽'));
-      byId('equipment-list').append(line);
-    }
   }
+  const packs = window.CAMPUS_FINANCE.packs;
+  const buttons = [byId('pitch-desks'),byId('pitch-rooms')];
+  function showOffer() {
+    const values=buttons.map((btn,i)=>btn.getAttribute('aria-pressed')==='true'?packs[i].kopecks:0);
+    const offer=values[0]+values[1];
+    const variant=values[0]?(values[1]?'both':'desks'):(values[1]?'rooms':null);
+    byId('pitch-amount').textContent=amount(offer);
+    byId('pitch-full').textContent=(offer/100).toLocaleString('ru-RU')+' ₽ по смете';
+    byId('pitch-ratio').textContent=(offer/sum(tech)*100).toLocaleString('ru-RU',{maximumFractionDigits:1})+'% от стоимости оборудования · '+amount(sum(tech))+' млн ₽';
+    byId('pitch-left').textContent=amount(total-offer)+' млн ₽';
+    byId('pitch-calc').href='index.html'+(variant?'?offer='+variant:'')+'#support';
+    document.querySelectorAll('.pitch-meter i').forEach((el,i)=>el.style.width=(values[i]/sum(tech)*100)+'%');
+  }
+  buttons.forEach(btn=>btn.onclick=()=>{btn.setAttribute('aria-pressed',String(btn.getAttribute('aria-pressed')!=='true'));showOffer()});
+  showOffer();
 
   drawCosts();
   drawWorks();
@@ -140,12 +149,12 @@ window.addEventListener('DOMContentLoaded', () => {
 <header>
   <a class="brand" href="index.html"><b>21</b> Московский Политех</a>
   <span>Рабочая встреча &nbsp; / &nbsp; 10 декабря 2026</span>
-  <div><a href="assets/brief.pdf" target="_blank" rel="noopener">PDF ↗</a>
+  <div><a href="assets/brief.pdf?v=campus12" target="_blank" rel="noopener">PDF ↗</a>
   <button id="expand" type="button">Во весь экран</button></div>
 </header>
 <main>
 <section id="start" data-nav="Замысел" class="opening photo-page active">
-  <img src="assets/class-wide.webp" alt="Визуализация учебного класса Политеха">
+  <img src="assets/class-wide.webp?v=campus12" alt="Визуализация учебного класса Политеха">
   <div class="over">
     <p class="eyebrow">Московский Политех &nbsp; × &nbsp; Школа 21 Сбера &nbsp; / &nbsp; 10 декабря 2026</p>
     <h1>Школа 21<br>в Политехе</h1>
@@ -153,10 +162,10 @@ window.addEventListener('DOMContentLoaded', () => {
     <div class="questions">
       <a href="#pilot">Первый поток <span>↗</span></a>
       <a href="#space">Площадка <span>↗</span></a>
-      <a href="#partner">Участие Сбера <span>↗</span></a>
+      <a href="#partner">Сбер · 14,20 млн ₽ <span>↗</span></a>
     </div>
   </div>
-  <small class="credit">Концепция интерьера</small>
+  <small class="credit">Вариант с ноутбуками · в смете моноблоки</small>
 </section>
 <section id="pilot" data-nav="Обучение" class="page curriculum">
   <p class="eyebrow">Образовательный пилот</p>
@@ -182,24 +191,24 @@ window.addEventListener('DOMContentLoaded', () => {
   <h2>Два класса и общее пространство</h2>
   <div class="plan-figure">
     <img src="assets/plan05.webp" alt="План восьмого этажа. Вход с правой стороны, класс 1 внизу, класс 2 вверху.">
-    <a class="marker entry" href="model.html#doors" target="_blank" rel="noopener">Вход ↗</a>
-    <a class="marker roomone" href="model.html#doors" target="_blank" rel="noopener">Класс 1 · 26</a>
-    <a class="marker roomtwo" href="model.html#doors" target="_blank" rel="noopener">Класс 2 · 25</a>
-    <a class="marker common" href="#life">Общая зона ↗</a>
+    <a class="marker entry" href="model.html#walk" target="_blank" rel="noopener">Вход ↗</a>
+    <a class="marker roomone" href="model.html?room=one#walk" target="_blank" rel="noopener">Класс 1 · 26</a>
+    <a class="marker roomtwo" href="model.html?room=two#walk" target="_blank" rel="noopener">Класс 2 · 25</a>
+    <a class="marker common" href="model.html?room=public#walk" target="_blank" rel="noopener">Общая зона ↗</a>
   </div>
   <p class="take"><b>51 позиция на плане.</b> В смете 50 учебных мест и 5 запасных компьютеров. Требуется согласовать назначение дополнительной позиции и резерв техники.</p>
-  <footer>Расстановка Политеха, вариант 1, лист 05<a href="model.html#doors" target="_blank" rel="noopener">Входы в 3D-модели ↗</a></footer>
+  <footer>Расстановка Политеха, вариант 1, лист 05<a href="model.html#walk" target="_blank" rel="noopener">Пройти по кампусу ↗</a></footer>
 </section>
 <section id="life" data-nav="Интерьеры" class="page life">
   <p class="eyebrow">Проект интерьера</p>
   <h2>Как студенты будут работать над проектом</h2>
   <div class="visual-pair">
-    <figure><img src="assets/class-two.webp" alt="Группа моноблоков на столах второго класса">
+    <figure><img src="assets/class-two.webp?v=campus12" alt="Группа моноблоков на столах второго класса">
       <figcaption><h3>В классе</h3>Студент собирает прототип и получает обратную связь на платформе. В классе запланировано 25 рабочих мест.</figcaption></figure>
-    <figure><img src="assets/common-wide.webp" alt="Столы для команд в общественном пространстве">
+    <figure><img src="assets/common-wide.webp?v=campus12" alt="Столы для команд и вывеска «Московский Политех × Школа 21»">
       <figcaption><h3>В общей зоне</h3>Команда разбирает отзывы и готовит защиту. Для звонков и небольших встреч предусмотрены пять переговорных кабин.</figcaption></figure>
   </div>
-  <footer>Концептуальные виды по расстановке и интерьерному гайду. Отделка уточняется.<a href="assets/interiors.pdf" target="_blank" rel="noopener">Все четыре вида ↗</a></footer>
+  <footer>Концептуальные виды по расстановке и интерьерному гайду. Отделка уточняется.<a href="assets/interiors.pdf?v=campus12" target="_blank" rel="noopener">Все четыре вида ↗</a></footer>
 </section>
 <section id="cost" data-nav="Смета" class="page cash">
   <p class="eyebrow">Расширенный сценарий до поддержки Сбера &nbsp; / &nbsp; млн ₽</p>
@@ -216,7 +225,7 @@ window.addEventListener('DOMContentLoaded', () => {
     </div>
     <div id="cascade">
       <svg viewBox="0 0 240 400" preserveAspectRatio="none" aria-hidden="true"></svg>
-      <a data-branch="it" href="index.html?item=it#budget"><b>ИТ и мультимедиа</b><strong></strong><small>Оборудование, монтаж и год облака</small></a>
+      <a data-branch="it" href="#partner"><b>ИТ и мультимедиа</b><strong></strong><small>Из них 14,20 млн ₽ предлагаем обсудить со Сбером</small></a>
       <a data-branch="premises" href="#build"><b>Помещения и мебель</b><strong></strong><small>Капстрой, АПС, дизайн, мебель и навигация</small></a>
       <a data-branch="school" href="index.html?item=school#budget"><b>Услуги «Школы 21»</b><strong></strong><small>Платформа, консалтинг и первые интенсивы</small></a>
       <a data-branch="university" href="index.html?item=university#budget"><b>Другие расходы вуза</b><strong></strong><small>Команда, ПО, открытие и продвижение</small></a>
@@ -227,7 +236,7 @@ window.addEventListener('DOMContentLoaded', () => {
 </section>
 <section id="period" data-nav="За год" class="page period">
   <p class="eyebrow">Разовые и текущие расходы &nbsp; / &nbsp; млн ₽</p>
-  <h2>Что оплачивается каждый год</h2>
+  <h2>Из чего складывается бюджет первого года</h2>
   <p class="subtitle">На платформу и поддержку заложено 4,65 млн ₽ в квартал. Облако входит в ИТ-смету и учтено в расходах за год один раз.</p>
   <div id="types" aria-label="Доли расходов"></div>
   <div class="columns">
@@ -238,7 +247,7 @@ window.addEventListener('DOMContentLoaded', () => {
     <article><h3>Расходы за 12 месяцев</h3><b>43,42</b>
       <dl><div><dt>Лицензия и поддержка</dt><dd>18,60</dd></div><div><dt>ФОТ с налогами</dt><dd>12,60</dd></div><div><dt>Облако</dt><dd>9,47</dd></div><div><dt>ПО и подписки</dt><dd>1,75</dd></div><div><dt>Текущий маркетинг</dt><dd>1,00</dd></div></dl></article>
   </div>
-  <footer>Исходный сценарий с пятью сотрудниками, включая одного ИТ-специалиста. Суммы округлены.<a href="index.html?view=group&amp;item=annual#budget">Расходы за год ↗</a></footer>
+  <footer>В ПО первого года включена разовая лицензия Windows Server за 470 тыс. ₽. Суммы округлены.<a href="index.html?view=group&amp;item=annual#budget">Расходы за год ↗</a></footer>
 </section>
 <section id="build" data-nav="Капстрой" class="page build">
   <p class="eyebrow">Расчёт капитального строительства от 9 декабря &nbsp; / &nbsp; рубли</p>
@@ -256,37 +265,38 @@ window.addEventListener('DOMContentLoaded', () => {
   <footer>В стоимость полов вошли ПВХ, керамогранит и ковролин.<a href="index.html#construction">Расшифровка капстроя ↗</a></footer>
 </section>
 <section id="partner" data-nav="Сбер" class="page partner">
-  <p class="eyebrow">Предложение Сберу &nbsp; / &nbsp; оборудование</p>
-  <h2>Как Сбер может поддержать кампус</h2>
-  <p class="subtitle">Просим рассмотреть два варианта участия. Предлагаем вместе выбрать позиции, определить стоимость вклада и согласовать сроки.</p>
-  <div class="cols">
-    <div class="equipment">
-      <strong data-cost="hardware">48,44</strong><span> млн ₽</span>
-      <p>Стоимость всего перечня оборудования</p>
-      <div id="equipment-list"></div>
+  <p class="eyebrow">Предложение Сберу &nbsp; / &nbsp; на обсуждение</p>
+  <h2>Оснастить два класса и две переговорные</h2>
+  <p class="subtitle">Просим рассмотреть поставку оборудования или финансирование его закупки.</p>
+  <div class="ask-layout">
+    <div class="ask-result" aria-live="polite">
+      <strong id="pitch-amount">14,20</strong><span> млн ₽</span>
+      <p id="pitch-full">14 201 616 ₽ по смете</p>
+      <div class="pitch-meter"><i></i><i></i></div>
+      <div id="pitch-ratio"></div>
+      <p class="ask-balance">Из других источников потребуется <b id="pitch-left">158,34 млн ₽</b> на запуск и первый год.</p>
     </div>
-    <div class="routes">
-      <article><h3>Финансирование закупки</h3><p>Согласовать перечень, сумму и порядок перечисления средств. Политех организует закупку по согласованной спецификации.</p></article>
-      <article><h3>Поставка оборудования</h3><p>Определить модели, количество и условия передачи. Из закупки вуза исключить позиции, которые фактически заменит поставка.</p></article>
-      <p>Размер поддержки открыт. Монтаж и облако в стоимость оборудования не входят.</p>
+    <div class="ask-items">
+      <button type="button" aria-pressed="true" id="pitch-desks"><i></i><b>55 учебных комплектов</b><strong>12,34 млн ₽</strong><span>Моноблок 27″, мышь и клавиатура. По расчёту — 50 мест и 5 запасных комплектов. Количество сверим с планом.</span></button>
+      <button type="button" aria-pressed="true" id="pitch-rooms"><i></i><b>Две переговорные</b><strong>1,86 млн ₽</strong><span>Два дисплея SberDevices на 75″ и 65″, два адаптера для подключения и две панели управления.</span></button>
+      <small>Выберите одну или обе группы для пересчёта.</small>
     </div>
   </div>
-  <footer>Основание — ИТ-смета, лист «ИТОГО», строки 6 и 8–10. Вклад пока не вычтен.<a href="index.html#support">Рассчитать вариант ↗</a></footer>
+  <footer>Поддержка не согласована. В общей смете 172,55 млн ₽ сохранены все расходы.<a id="pitch-calc" href="index.html?offer=both#support">Открыть позиции ↗</a></footer>
 </section>
 <section id="dates" data-nav="Сроки" class="page dates">
   <p class="eyebrow">Проект дорожной карты &nbsp; / &nbsp; 2027 год</p>
-  <h2>Первый отбор намечен на 6 сентября</h2>
-  <p class="subtitle">До старта нужно подготовить этаж, сформировать команду и вместе проверить каждое рабочее место.</p>
-  <ol class="timeline">
-    <li><time>1–15 февраля</time><h3>Площадка</h3><p>Согласовать помещение, расстановку и количество учебных мест.</p></li>
-    <li><time>1–15 марта</time><h3>Руководитель</h3><p>Оформить директора к 1 марта. Завершить дизайн-проект к 15 марта.</p></li>
-    <li><time>Апрель – июль</time><h3>Стройка</h3><p>Согласовать технику, заключить договоры. Набрать команду к 1 июня. Завершить работы к 18 июля.</p></li>
-    <li><time>1–15 августа</time><h3>Оснащение</h3><p>Поставить мебель, смонтировать оборудование и передать его на настройку.</p></li>
-    <li><time>До 5 сентября</time><h3>Проверка</h3><p>Вместе со «Школой 21» настроить системы и провести пробный запуск.</p></li>
-  </ol>
-  <p class="take"><b>На встрече</b> уточнить дату набора, сроки договоров и порядок согласования директора. Отдельно назначить дату передачи резюме.</p>
-  <footer>Сентябрьская редакция карты. Сроки требуют подтверждения сторон.<a href="index.html#roadmap">Даты и замечания ↗</a></footer>
+  <h2>Семь недель от стройки до отбора</h2>
+  <p class="subtitle">Если завершить ремонт 18 июля, на оснащение и проверку останется 49 дней. В графике нет запаса между этапами.</p>
+  <div class="runway">
+    <div class="run-start"><span>18 июля</span><span>6 сентября · первый отбор</span></div>
+    <div class="run-bars"><a href="index.html?stage=furniture#roadmap"><small>19 июля — 1 августа</small><b>Мебель</b><strong>14 дней</strong></a><a href="index.html?stage=it#roadmap"><small>2 — 15 августа</small><b>Монтаж ИТ</b><strong>14 дней</strong></a><a href="index.html?stage=test#roadmap"><small>16 августа — 5 сентября</small><b>Настройка платформы</b><strong>21 день</strong></a></div>
+    <div class="run-notes"><span>Собрать рабочие места и освободить проходы.</span><span>Подключить технику, проверить сеть и питание.</span><span>Пройти путь студента от входа в систему до отправки задания.</span></div>
+  </div>
+  <p class="take"><b>До начала работ</b> подтвердить договоры, дату готовности этажа и сроки поставки оборудования. Дату торжественного открытия согласовать отдельно.</p>
+  <footer>Рабочий график от 24 сентября. Сроки требуют подтверждения сторон.<a href="index.html#roadmap">Открыть дорожную карту ↗</a></footer>
 </section>
+
 <section id="decisions" data-nav="Решения" class="close">
   <div>
     <p class="eyebrow">Московский Политех &nbsp; × &nbsp; Школа 21 Сбера</p>
@@ -294,7 +304,7 @@ window.addEventListener('DOMContentLoaded', () => {
     <dl>
       <div><dt>Первый набор</dt><dd>Площадку, квоту, сроки, цену и условия «А24» для 600 человек.</dd></div>
       <div><dt>Программы</dt><dd>Встречу с продуктовой командой по ИИ, роли сторон и зачёт проекта UX/UI.</dd></div>
-      <div><dt>Оснащение</dt><dd>Обязательный перечень и формат участия Сбера — финансирование или поставка.</dd></div>
+      <div><dt>Оснащение</dt><dd>55 учебных комплектов и техника для двух переговорных. Поставка или финансирование?</dd></div>
       <div><dt>Запуск</dt><dd>Договоры, лицензирование обучения, замечания к карте и порядок отбора руководителя.</dd></div>
     </dl>
     <p class="finish">По каждому решению фиксируем ответственного и срок.</p>
